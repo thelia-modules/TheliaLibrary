@@ -64,8 +64,28 @@ final class VideoRouteTest extends WebIntegrationTestCase
         $response = $this->client->getResponse();
         self::assertTrue($response->headers->hasCacheControlDirective('public'));
         self::assertFalse($response->headers->hasCacheControlDirective('private'));
-        self::assertSame('31536000', $response->headers->getCacheControlDirective('max-age'));
+        self::assertSame('3600', $response->headers->getCacheControlDirective('max-age'));
         self::assertSame([], $response->headers->getCookies());
+    }
+
+    #[Test]
+    public function itAnswersTheRevalidationOfAnUnchangedVideoWithoutItsBody(): void
+    {
+        $video = $this->video();
+        $url = '/video-library/'.$video->getId().'.mp4';
+
+        $this->client->request('GET', $url);
+        $lastModified = (string) $this->client->getResponse()->headers->get('Last-Modified');
+        self::assertNotSame('', $lastModified);
+
+        $this->client->request('GET', $url, server: ['HTTP_IF_MODIFIED_SINCE' => $lastModified]);
+        self::assertSame(304, $this->client->getResponse()->getStatusCode());
+
+        // The file replaced under the same id, as a conversion does: the cache gets the new one.
+        touch(TheliaLibrary::getImageDirectory().$video->getFileName(), time() + 60);
+        clearstatcache();
+        $this->client->request('GET', $url, server: ['HTTP_IF_MODIFIED_SINCE' => $lastModified]);
+        self::assertSame(200, $this->client->getResponse()->getStatusCode());
     }
 
     #[Test]
