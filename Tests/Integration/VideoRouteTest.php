@@ -55,6 +55,20 @@ final class VideoRouteTest extends WebIntegrationTestCase
     }
 
     #[Test]
+    public function itServesAVideoToEveryVisitorFromTheCacheWithoutSession(): void
+    {
+        $video = $this->video();
+
+        $this->client->request('GET', '/video-library/'.$video->getId().'.mp4');
+
+        $response = $this->client->getResponse();
+        self::assertTrue($response->headers->hasCacheControlDirective('public'));
+        self::assertFalse($response->headers->hasCacheControlDirective('private'));
+        self::assertSame('31536000', $response->headers->getCacheControlDirective('max-age'));
+        self::assertSame([], $response->headers->getCookies());
+    }
+
+    #[Test]
     public function itAnswersARangeOfTheVideo(): void
     {
         $video = $this->video();
