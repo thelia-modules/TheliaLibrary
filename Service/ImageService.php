@@ -478,8 +478,13 @@ class ImageService implements ResetInterface
             throw new HttpException(400, 'Bad size values');
         }
 
-        $newWidth = $values[0] != '' ? $values[0] : $values[1];
-        $newHeight = $values[1] != '' ? $values[1] : $values[0];
+        if ('' === $values[0] || '' === $values[1]) {
+            [$newWidth, $newHeight] = $keepAspectRatio
+                ? [$values[0] ?: $values[1], $values[1] ?: $values[0]]
+                : self::completeSize($values[0], $values[1], $width, $height);
+        } else {
+            [$newWidth, $newHeight] = $values;
+        }
 
         if ($keepAspectRatio) {
             $originalRatio = $width / $height;
@@ -519,6 +524,20 @@ class ImageService implements ResetInterface
         }
 
         return $resizedImage;
+    }
+
+    /**
+     * The missing side of a `w,` or `,h` size, at the proportions of the image it applies to.
+     *
+     * @return array{int|string, int|string}
+     */
+    private static function completeSize(string $askedWidth, string $askedHeight, int $width, int $height): array
+    {
+        if ('' === $askedWidth) {
+            return [max(1, (int) round((int) $askedHeight * $width / $height)), $askedHeight];
+        }
+
+        return [$askedWidth, max(1, (int) round((int) $askedWidth * $height / $width))];
     }
 
     /**

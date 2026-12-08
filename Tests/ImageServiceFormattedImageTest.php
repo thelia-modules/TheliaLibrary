@@ -71,7 +71,34 @@ final class ImageServiceFormattedImageTest extends IntegrationTestCase
 
         self::assertSame($this->variantDirectory.'/full/20,/0/default.png', $path);
         self::assertFileExists($path);
-        self::assertSame([20, 20], \array_slice(getimagesize($path), 0, 2));
+        self::assertSame([20, 15], \array_slice(getimagesize($path), 0, 2));
+    }
+
+    /**
+     * @return iterable<string, array{string, array{int, int}}>
+     */
+    public static function sizesWithOneSide(): iterable
+    {
+        yield 'width only' => ['200,', [200, 100]];
+        yield 'height only' => [',100', [200, 100]];
+        yield 'width and height' => ['200,100', [200, 100]];
+        yield 'fit within the box of one side' => ['!200,', [200, 100]];
+    }
+
+    /**
+     * IIIF: the side that is not given follows from the proportions of the image.
+     *
+     * @param array{int, int} $expected
+     */
+    #[DataProvider('sizesWithOneSide')]
+    public function testASizeWithOneSideKeepsTheProportions(string $size, array $expected): void
+    {
+        $canvas = imagecreatetruecolor(800, 400);
+        imagepng($canvas, $this->sourcePath);
+
+        $path = $this->imageService->geFormattedImage((string) $this->imageId, 'full', $size, '0', 'default', 'png');
+
+        self::assertSame($expected, \array_slice(getimagesize($path), 0, 2));
     }
 
     /**
