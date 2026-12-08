@@ -32,7 +32,9 @@ final class ImageVariantRequestTest extends TestCase
     {
         yield 'public URL of the loop' => [['full', 'max', '0', 'default', 'jpg'], 'full/max/0/default.jpg'];
         yield 'width and height' => [['full', '480,320', '0', 'default', 'webp'], 'full/480,320/0/default.webp'];
-        yield 'width only' => [['full', '480,', '0', 'default', 'webp'], 'full/480,480/0/default.webp'];
+        yield 'width only' => [['full', '480,', '0', 'default', 'webp'], 'full/480,/0/default.webp'];
+        yield 'height only' => [['full', ',320', '0', 'default', 'webp'], 'full/,320/0/default.webp'];
+        yield 'upscale with width only' => [['full', '^480,', '0', 'default', 'webp'], 'full/^480,/0/default.webp'];
         yield 'fit written after the comma' => [['full', '480,!', '0', 'default', 'jpg'], 'full/!480,480/0/default.jpg'];
         yield 'upscale and fit' => [['full', '^!150,150', '0', 'default', 'webp'], 'full/^!150,150/0/default.webp'];
         yield 'upscale, pad and fit' => [['full', '^*!400,400', '0', 'default', 'webp'], 'full/^*!400,400/0/default.webp'];
@@ -89,6 +91,8 @@ final class ImageVariantRequestTest extends TestCase
         yield 'encoded parent directory' => [['%2e%2e', 'max', '0', 'default', 'png']];
         yield 'size with no side' => [['full', ',', '0', 'default', 'png']];
         yield 'size of zero' => [['full', '0,10', '0', 'default', 'png']];
+        yield 'height only of zero' => [['full', ',0', '0', 'default', 'png']];
+        yield 'height only with a leading zero' => [['full', ',048', '0', 'default', 'png']];
         yield 'padding with one side' => [['full', '*400,', '0', 'default', 'png']];
         yield 'repeated modifier' => [['full', '^^400,400', '0', 'default', 'png']];
         yield 'percentage above 100 without upscale' => [['full', 'pct:150', '0', 'default', 'png']];

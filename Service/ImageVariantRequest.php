@@ -159,11 +159,14 @@ final readonly class ImageVariantRequest
             throw new HttpException(400, 'Bad size values');
         }
 
-        // ImageService::applySize() reads a missing side as the given one.
-        $width ??= $height;
-        $height ??= $width;
+        // Fitting within a box reads a missing side as the given one. Without it, the missing
+        // side is left open: ImageService::applySize() computes it from the proportions.
+        if ($fit) {
+            $width ??= $height;
+            $height ??= $width;
+        }
 
-        if ($width < 1 || $height < 1) {
+        if ((null !== $width && $width < 1) || (null !== $height && $height < 1)) {
             throw new HttpException(400, 'Bad size values');
         }
 
