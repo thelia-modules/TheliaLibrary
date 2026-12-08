@@ -252,6 +252,12 @@ class LibraryImageService
         $dimensions = @getimagesize($file->getPathname());
 
         if (false === $dimensions) {
+            // A file whose size cannot be read, a video for one, has none: the
+            // dimensions of the file it replaces do not describe it.
+            $image
+                ->setWidth(null)
+                ->setHeight(null);
+
             return;
         }
 
