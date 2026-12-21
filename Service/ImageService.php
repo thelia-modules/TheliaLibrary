@@ -804,6 +804,8 @@ class ImageService implements ResetInterface
         return [
             'path' => $image->getFile() ? '/'.$sourceType.'/'.$image->getFile() : '',
             'title' => $image->getTitle(),
+            // The text a screen reader reads instead of the image (core 3.2.0). Module images have none.
+            'alt' => method_exists($image, 'getAlt') ? $image->getAlt() : null,
             'description' => $image->getDescription(),
             'chapo' => $image->getChapo(),
             'postscriptum' => $image->getPostscriptum(),
