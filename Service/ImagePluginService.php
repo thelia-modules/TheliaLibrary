@@ -67,7 +67,9 @@ class ImagePluginService
             }
 
             if ($index === $fallbackIndex) {
-                $params['alt'] = $params['alt'] ?? $data['title'] ?? ConfigQuery::read("store_name");
+                // The alternative text the merchant wrote for the image, else its title.
+                $alt = (string) ($data['alt'] ?? '');
+                $params['alt'] = $params['alt'] ?? ('' !== $alt ? $alt : null) ?? $data['title'] ?? ConfigQuery::read("store_name");
 
                 $render .= $this->createImgTag($source, $params);
             } else {

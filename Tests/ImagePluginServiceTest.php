@@ -192,6 +192,25 @@ final class ImagePluginServiceTest extends TestCase
         self::assertStringContainsString('alt="&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;"', $render);
     }
 
+    /**
+     * The alternative text of the image is printed when it has one; an image without one keeps its title.
+     */
+    public function testTheAltTextOfTheImageComesBeforeItsTitle(): void
+    {
+        $source = ['breakpoint' => 'default', 'url' => '/media/cache/card/product/a.jpg', 'variants' => []];
+        $imageService = $this->createMock(ImageService::class);
+        $imageService->method('getImages')->willReturn([
+            ['sources' => [$source], 'data' => ['title' => 'Front', 'alt' => 'The jacket seen from the front']],
+            ['sources' => [$source], 'data' => ['title' => 'Back', 'alt' => '']],
+        ]);
+
+        $render = (new ImagePluginService($imageService))->getImages(['source_type' => 'product', 'filters' => 'card']);
+
+        self::assertStringContainsString('alt="The jacket seen from the front"', $render);
+        self::assertStringContainsString('alt="Back"', $render);
+        self::assertStringNotContainsString('alt="Front"', $render);
+    }
+
     private function render(array $sources, array $params = []): string
     {
         $imageService = $this->createMock(ImageService::class);
