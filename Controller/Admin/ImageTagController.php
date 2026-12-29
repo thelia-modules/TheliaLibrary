@@ -15,13 +15,16 @@ declare(strict_types=1);
 namespace TheliaLibrary\Controller\Admin;
 
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Thelia\Controller\Admin\BaseAdminController;
 use Thelia\Core\HttpFoundation\Request;
+use Thelia\Core\Security\AccessManager;
 use Thelia\Model\Lang;
 use TheliaLibrary\Controller\Admin\Support\LegacyLibraryImageSerializer;
 use TheliaLibrary\Model\LibraryTagQuery;
 use TheliaLibrary\Service\LibraryImageTagService;
+use TheliaLibrary\TheliaLibrary;
 
 /**
  * Backwards-compatibility shim for `/open_api/library/image_tag` endpoints.
@@ -35,7 +38,11 @@ final class ImageTagController extends BaseAdminController
     public function createAssociation(
         Request $request,
         LibraryImageTagService $libraryImageTagService,
-    ): JsonResponse {
+    ): Response {
+        if (null !== $refusal = $this->checkAuth([], [TheliaLibrary::getModuleCode()], AccessManager::CREATE)) {
+            return $refusal;
+        }
+
         $data = json_decode($request->getContent(), true) ?? [];
 
         $imageId = $data['imageId'] ?? null;
@@ -63,7 +70,11 @@ final class ImageTagController extends BaseAdminController
     public function deleteAssociation(
         int $imageTagId,
         LibraryImageTagService $libraryImageTagService,
-    ): JsonResponse {
+    ): Response {
+        if (null !== $refusal = $this->checkAuth([], [TheliaLibrary::getModuleCode()], AccessManager::DELETE)) {
+            return $refusal;
+        }
+
         $libraryImageTagService->deleteImageAssociation($imageTagId);
 
         return $this->legacyJson('Success', 204);

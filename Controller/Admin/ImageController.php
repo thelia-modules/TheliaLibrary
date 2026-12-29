@@ -15,9 +15,11 @@ declare(strict_types=1);
 namespace TheliaLibrary\Controller\Admin;
 
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Thelia\Controller\Admin\BaseAdminController;
 use Thelia\Core\HttpFoundation\Request;
+use Thelia\Core\Security\AccessManager;
 use Thelia\Core\Translation\Translator;
 use Thelia\Model\Lang;
 use TheliaLibrary\Controller\Admin\Support\LegacyLibraryImageSerializer;
@@ -40,7 +42,11 @@ final class ImageController extends BaseAdminController
     public function createImage(
         Request $request,
         LibraryImageService $libraryImageService,
-    ): JsonResponse {
+    ): Response {
+        if (null !== $refusal = $this->checkAuth([], [TheliaLibrary::getModuleCode()], AccessManager::CREATE)) {
+            return $refusal;
+        }
+
         $file = $request->files->get('image');
 
         if (null === $file) {
@@ -67,7 +73,11 @@ final class ImageController extends BaseAdminController
         int $imageId,
         Request $request,
         LibraryImageService $libraryImageService,
-    ): JsonResponse {
+    ): Response {
+        if (null !== $refusal = $this->checkAuth([], [TheliaLibrary::getModuleCode()], AccessManager::UPDATE)) {
+            return $refusal;
+        }
+
         $locale = $this->resolveLocale($request);
 
         try {
@@ -88,7 +98,11 @@ final class ImageController extends BaseAdminController
     public function deleteImage(
         int $imageId,
         LibraryImageService $libraryImageService,
-    ): JsonResponse {
+    ): Response {
+        if (null !== $refusal = $this->checkAuth([], [TheliaLibrary::getModuleCode()], AccessManager::DELETE)) {
+            return $refusal;
+        }
+
         $libraryImageService->deleteImage($imageId);
 
         return $this->legacyJson('Success', 204);

@@ -15,11 +15,14 @@ declare(strict_types=1);
 namespace TheliaLibrary\Controller\Admin;
 
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Thelia\Controller\Admin\BaseAdminController;
 use Thelia\Core\HttpFoundation\Request;
+use Thelia\Core\Security\AccessManager;
 use TheliaLibrary\Controller\Admin\Support\LegacyLibraryImageSerializer;
 use TheliaLibrary\Service\LibraryItemImageService;
+use TheliaLibrary\TheliaLibrary;
 
 /**
  * Backwards-compatibility shim for `/open_api/library/item_image` admin endpoints.
@@ -33,7 +36,11 @@ final class ItemImageController extends BaseAdminController
     public function createAssociation(
         Request $request,
         LibraryItemImageService $libraryItemImageService,
-    ): JsonResponse {
+    ): Response {
+        if (null !== $refusal = $this->checkAuth([], [TheliaLibrary::getModuleCode()], AccessManager::CREATE)) {
+            return $refusal;
+        }
+
         $data = json_decode($request->getContent(), true) ?? [];
 
         $imageId = $data['imageId'] ?? null;
@@ -61,7 +68,11 @@ final class ItemImageController extends BaseAdminController
         int $itemImageId,
         Request $request,
         LibraryItemImageService $libraryItemImageService,
-    ): JsonResponse {
+    ): Response {
+        if (null !== $refusal = $this->checkAuth([], [TheliaLibrary::getModuleCode()], AccessManager::UPDATE)) {
+            return $refusal;
+        }
+
         $data = json_decode($request->getContent(), true) ?? [];
 
         $itemImage = $libraryItemImageService->updateImageAssociation(
@@ -79,7 +90,11 @@ final class ItemImageController extends BaseAdminController
     public function deleteAssociation(
         int $itemImageId,
         LibraryItemImageService $libraryItemImageService,
-    ): JsonResponse {
+    ): Response {
+        if (null !== $refusal = $this->checkAuth([], [TheliaLibrary::getModuleCode()], AccessManager::DELETE)) {
+            return $refusal;
+        }
+
         $libraryItemImageService->deleteImageAssociation($itemImageId);
 
         return $this->legacyJson('Success', 204);

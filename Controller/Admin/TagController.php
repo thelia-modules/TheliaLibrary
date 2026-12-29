@@ -15,14 +15,17 @@ declare(strict_types=1);
 namespace TheliaLibrary\Controller\Admin;
 
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Thelia\Controller\Admin\BaseAdminController;
 use Thelia\Core\HttpFoundation\Request;
+use Thelia\Core\Security\AccessManager;
 use Thelia\Model\Lang;
 use TheliaLibrary\Controller\Admin\Support\LegacyLibraryImageSerializer;
 use TheliaLibrary\Model\LibraryTag;
 use TheliaLibrary\Model\LibraryTagQuery;
 use TheliaLibrary\Service\LibraryTagService;
+use TheliaLibrary\TheliaLibrary;
 
 /**
  * Backwards-compatibility shim for the legacy `/open_api/library/tag` endpoints.
@@ -33,8 +36,12 @@ use TheliaLibrary\Service\LibraryTagService;
 final class TagController extends BaseAdminController
 {
     #[Route('', name: '_view', methods: ['GET'])]
-    public function getTags(Request $request): JsonResponse
+    public function getTags(Request $request): Response
     {
+        if (null !== $refusal = $this->checkAuth([], [TheliaLibrary::getModuleCode()], AccessManager::VIEW)) {
+            return $refusal;
+        }
+
         $locale = $this->resolveLocale($request);
 
         $payload = array_map(
@@ -49,7 +56,11 @@ final class TagController extends BaseAdminController
     public function createTag(
         Request $request,
         LibraryTagService $libraryTagService,
-    ): JsonResponse {
+    ): Response {
+        if (null !== $refusal = $this->checkAuth([], [TheliaLibrary::getModuleCode()], AccessManager::CREATE)) {
+            return $refusal;
+        }
+
         $locale = $this->resolveLocale($request);
 
         $tag = $libraryTagService->createTag(
@@ -65,7 +76,11 @@ final class TagController extends BaseAdminController
         int $tagId,
         Request $request,
         LibraryTagService $libraryTagService,
-    ): JsonResponse {
+    ): Response {
+        if (null !== $refusal = $this->checkAuth([], [TheliaLibrary::getModuleCode()], AccessManager::UPDATE)) {
+            return $refusal;
+        }
+
         $locale = $this->resolveLocale($request);
 
         $title = $request->request->get('title');
@@ -84,7 +99,11 @@ final class TagController extends BaseAdminController
     public function deleteTag(
         int $tagId,
         LibraryTagService $libraryTagService,
-    ): JsonResponse {
+    ): Response {
+        if (null !== $refusal = $this->checkAuth([], [TheliaLibrary::getModuleCode()], AccessManager::DELETE)) {
+            return $refusal;
+        }
+
         $libraryTagService->deleteTag($tagId);
 
         return $this->legacyJson('Success', 204);
